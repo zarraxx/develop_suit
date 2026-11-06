@@ -310,6 +310,10 @@ specific.
 
 ## LLDB
 
+LLVM 23.1.4 applies `mount_root/patch/llvm-23.1.4-lldb-sbfile-windows-io.patch`
+before configuring the builds. It adds the Windows `<io.h>` include required
+by `SBFile::OpenFdFromHandle` for `_open_osfhandle`, fixing the MinGW build.
+
 The clang package builds and installs LLDB next to clang and lld:
 
 ```text

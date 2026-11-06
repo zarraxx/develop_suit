@@ -1,0 +1,13 @@
+--- a/lldb/source/API/SBFile.cpp
++++ b/lldb/source/API/SBFile.cpp
+@@ -11,6 +11,10 @@
+ #include "lldb/Host/File.h"
+ #include "lldb/Utility/Instrumentation.h"
+ 
++#if defined(_WIN32)
++#include <io.h>
++#endif
++
+ using namespace lldb;
+ using namespace lldb_private;
+ 
