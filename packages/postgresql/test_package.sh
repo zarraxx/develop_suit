@@ -285,17 +285,16 @@ run_postgresql_jit_test() {
   local psql_bin="$1"
   local socket_dir="$2"
   local port="$3"
-  local jit_setting=""
   local jit_provider=""
   local jit_available=""
   local jit_sum=""
+  local PGOPTIONS="${PGOPTIONS:+$PGOPTIONS }-c jit=on"
 
   package_has_llvm_jit || return 0
 
+  # PostgreSQL 19 defaults to jit=off. Enable it for these test sessions.
+  export PGOPTIONS
   echo "Running PostgreSQL LLVM JIT test"
-
-  jit_setting="$("${psql_bin}" -h "$socket_dir" -p "$port" -U postgres -d postgres -Atqc "SHOW jit")"
-  [[ "$jit_setting" == "on" ]] || die "unexpected jit setting: ${jit_setting}"
 
   jit_provider="$("${psql_bin}" -h "$socket_dir" -p "$port" -U postgres -d postgres -Atqc "SHOW jit_provider")"
   [[ "$jit_provider" == "llvmjit" ]] || die "unexpected jit_provider: ${jit_provider}"
@@ -304,7 +303,6 @@ run_postgresql_jit_test() {
   [[ "$jit_available" == "t" ]] || die "pg_jit_available() returned: ${jit_available}"
 
   jit_sum="$("${psql_bin}" -h "$socket_dir" -p "$port" -U postgres -d postgres -v ON_ERROR_STOP=1 -Atq <<'SQL'
-SET jit = on;
 SET jit_above_cost = 0;
 SET jit_inline_above_cost = 0;
 SET jit_optimize_above_cost = 0;

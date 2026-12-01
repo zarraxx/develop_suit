@@ -329,7 +329,8 @@ if [[ "\${1:-}" == "-MConfig" && "\${2:-}" == "-e" ]]; then
       exit 0
       ;;
     *'Config{ccflags}'*)
-      printf '%s' "-std=c99 -DWIN32 -DWIN64 -DPERL_TEXTMODE_SCRIPTS -DMULTIPLICITY -DPERL_IMPLICIT_SYS -DUSE_PERLIO -D__USE_MINGW_ANSI_STDIO -fwrapv -fno-strict-aliasing -mms-bitfields"
+      # Let PostgreSQL's configure select the C standard (C11 for v19).
+      printf '%s' "-DWIN32 -DWIN64 -DPERL_TEXTMODE_SCRIPTS -DMULTIPLICITY -DPERL_IMPLICIT_SYS -DUSE_PERLIO -D__USE_MINGW_ANSI_STDIO -fwrapv -fno-strict-aliasing -mms-bitfields"
       exit 0
       ;;
     *'Config{ccdlflags}'*|*'Config{ldflags}'*)

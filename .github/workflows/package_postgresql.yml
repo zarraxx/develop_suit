@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       postgresql_version:
-        description: "PostgreSQL version to build and publish"
+        description: "PostgreSQL version to build and publish (for example, 18.4 or 19.0)"
         required: false
         type: string
         default: "18.4"
@@ -43,11 +43,11 @@ on:
         required: false
         type: string
       postgresql_dependencies_release_tag:
-        description: "Release tag that contains postgresql_dependencies-<series>-<triple>.tar.xz; defaults to postgresql_dependencies-<major>"
+        description: "Release tag for dependency archives; defaults to postgresql_dependencies-<major> (series 18 for PostgreSQL 19)"
         required: false
         type: string
       postgresql_dependencies_asset_prefix:
-        description: "Asset prefix for PostgreSQL dependency archives; defaults to postgresql_dependencies-<major>"
+        description: "Asset prefix for dependency archives; defaults to postgresql_dependencies-<major> (series 18 for PostgreSQL 19)"
         required: false
         type: string
       prerelease:
@@ -100,6 +100,10 @@ jobs:
             echo "could not resolve PostgreSQL major version from: ${postgresql_version}" >&2
             exit 1
           fi
+          postgresql_dependencies_series="${postgresql_major}"
+          if [[ "${postgresql_major}" == 19 ]]; then
+            postgresql_dependencies_series=18
+          fi
 
           release_name="${INPUT_RELEASE_NAME}"
           if [[ -z "${release_name}" ]]; then
@@ -108,12 +112,12 @@ jobs:
 
           postgresql_dependencies_release_tag="${INPUT_POSTGRESQL_DEPENDENCIES_RELEASE_TAG}"
           if [[ -z "${postgresql_dependencies_release_tag}" ]]; then
-            postgresql_dependencies_release_tag="postgresql_dependencies-${postgresql_major}"
+            postgresql_dependencies_release_tag="postgresql_dependencies-${postgresql_dependencies_series}"
           fi
 
           postgresql_dependencies_asset_prefix="${INPUT_POSTGRESQL_DEPENDENCIES_ASSET_PREFIX}"
           if [[ -z "${postgresql_dependencies_asset_prefix}" ]]; then
-            postgresql_dependencies_asset_prefix="postgresql_dependencies-${postgresql_major}"
+            postgresql_dependencies_asset_prefix="postgresql_dependencies-${postgresql_dependencies_series}"
           fi
 
           python_release_tag="python-${python_version}"

@@ -684,6 +684,11 @@ fi
 normalize_package_permissions "$OUT_DIR"
 
 rm -f "$ARCHIVE_PATH"
-tar -C "$OUT_BASE" -cJf "$ARCHIVE_PATH" "$PACKAGE_NAME"
+tar_args=()
+if [[ "$TARGET_KIND" == "mingw" ]]; then
+  # MSYS2 tar needs pg_config before pg_config.exe to preserve both files.
+  tar_args+=(--sort=name)
+fi
+tar "${tar_args[@]}" -C "$OUT_BASE" -cJf "$ARCHIVE_PATH" "$PACKAGE_NAME"
 
 echo "-- PostgreSQL archive ready: ${ARCHIVE_PATH}"
